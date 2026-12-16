@@ -1,0 +1,33 @@
+name: Publikacja
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+jobs:
+  publikacja:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+      - run: unzip -q pick-licznikten.zip
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.35.x
+      - id: pages
+        uses: actions/configure-pages@v5
+      - run: flutter pub get
+        working-directory: pick-licznik
+      - run: flutter build web --release --base-href "${{ steps.pages.outputs.base_path }}/"
+        working-directory: pick-licznik
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: pick-licznik/build/web
+      - id: deployment
+        uses: actions/deploy-pages@v4
